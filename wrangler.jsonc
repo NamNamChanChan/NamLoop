@@ -7,5 +7,13 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
-  }
+  },
+  "services": [
+    {
+      // OpenNext needs the Worker to be able to call itself; the service name
+      // MUST match "name" above, or deploys fail with a WORKER_SELF_REFERENCE error.
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "namloop"
+    }
+  ]
 }
