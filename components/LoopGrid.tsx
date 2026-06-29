@@ -5,6 +5,7 @@ import { thumbnailUrl } from "@/lib/youtube";
 export interface LoopGridItem {
   id: string;
   title: string;
+  playlistId?: string;
 }
 
 export default function LoopGrid({
@@ -27,7 +28,7 @@ export default function LoopGrid({
         {items.map((item) => (
           <li key={item.id}>
             <Link
-              href={`/loop/${item.id}`}
+              href={item.playlistId ? `/loop/${item.id}?ytPlaylist=${encodeURIComponent(item.playlistId)}` : `/loop/${item.id}`}
               className="group block overflow-hidden rounded-lg border border-border bg-surface shadow-sm transition hover:border-accent hover:shadow-md"
             >
               <div className="relative aspect-video bg-border">

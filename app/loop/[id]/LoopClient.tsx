@@ -155,8 +155,8 @@ export default function LoopClient({ initialState, initialTitle, initialPlaylist
     if (!title) return;
     if (recordedRef.current.get(currentId) === title) return;
     recordedRef.current.set(currentId, title);
-    addRecent({ id: currentId, title });
-  }, [currentId, currentTitle, initialTitle]);
+    addRecent({ id: currentId, title, playlistId: initialPlaylistId ?? undefined });
+  }, [currentId, currentTitle, initialTitle, initialPlaylistId]);
 
   // --- control handlers ---
   const setA = useCallback(() => {
