@@ -11,6 +11,7 @@ export interface RecentVideo {
   id: string;
   title: string;
   ts: number;
+  playlistId?: string;
 }
 
 const EMPTY: RecentVideo[] = [];
@@ -26,7 +27,8 @@ function isValidRecent(value: unknown): value is RecentVideo {
     typeof v.id === "string" &&
     ID_RE.test(v.id) &&
     typeof v.title === "string" &&
-    typeof v.ts === "number"
+    typeof v.ts === "number" &&
+    (v.playlistId === undefined || typeof v.playlistId === "string")
   );
 }
 
@@ -72,11 +74,13 @@ export function subscribeRecents(callback: () => void): () => void {
 }
 
 /** Add (or bump to front) a looped video. Most-recent first, capped at 40. */
-export function addRecent(video: { id: string; title: string }): void {
+export function addRecent(video: { id: string; title: string; playlistId?: string }): void {
   if (typeof window === "undefined" || !ID_RE.test(video.id)) return;
   const title = video.title.trim() || "YouTube video";
+  const entry: RecentVideo = { id: video.id, title, ts: Date.now() };
+  if (video.playlistId) entry.playlistId = video.playlistId;
   const next: RecentVideo[] = [
-    { id: video.id, title, ts: Date.now() },
+    entry,
     ...read().filter((r) => r.id !== video.id),
   ].slice(0, MAX);
 

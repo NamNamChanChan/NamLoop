@@ -23,7 +23,7 @@ export default function RecentLoops() {
       {recents.length > 0 && (
         <LoopGrid
           heading="Recently looped"
-          items={recents.map((r) => ({ id: r.id, title: r.title }))}
+          items={recents.map((r) => ({ id: r.id, title: r.title, playlistId: r.playlistId }))}
         />
       )}
       <LoopGrid heading="Featured loops" items={FEATURED_LOOPS} />

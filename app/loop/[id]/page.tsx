@@ -59,5 +59,6 @@ export default async function LoopPage({ params, searchParams }: Props) {
 
   const data = await getOEmbed(videoId);
   const initialState = readLoopState(usp.toString(), videoId);
-  return <LoopClient initialState={initialState} initialTitle={data?.title ?? null} />;
+  const ytPlaylist = typeof sp.ytPlaylist === "string" ? sp.ytPlaylist : null;
+  return <LoopClient initialState={initialState} initialTitle={data?.title ?? null} initialPlaylistId={ytPlaylist} />;
 }

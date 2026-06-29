@@ -26,6 +26,8 @@ declare global {
       enablejsapi?: 0 | 1;
       start?: number;
       origin?: string;
+      list?: string;
+      listType?: "playlist" | "search" | "user_uploads";
     }
 
     interface VideoData {
@@ -81,6 +83,10 @@ declare global {
       setPlaybackRate(suggestedRate: number): void;
       getPlaybackRate(): number;
       getAvailablePlaybackRates(): number[];
+      getPlaylist(): string[];
+      getPlaylistIndex(): number;
+      cuePlaylist(playlist: string | string[], index?: number, startSeconds?: number): void;
+      loadPlaylist(playlist: string | string[], index?: number, startSeconds?: number): void;
       destroy(): void;
     }
   }
