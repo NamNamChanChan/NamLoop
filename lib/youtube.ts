@@ -65,6 +65,26 @@ export function startSecondsFromUrl(input: string): number | null {
 
 export type ThumbQuality = "mq" | "hq" | "max";
 
+export function parsePlaylistId(input: string): string | null {
+  const value = input.trim();
+  if (!value) return null;
+
+  let url: URL;
+  try {
+    url = new URL(value.includes("://") ? value : `https://${value}`);
+  } catch {
+    return null;
+  }
+
+  const host = url.hostname.replace(/^www\./, "").replace(/^m\./, "");
+  if (host === "youtube.com" || host === "youtube-nocookie.com" || host === "youtu.be") {
+    const list = url.searchParams.get("list");
+    if (list && list.length >= 10) return list;
+  }
+
+  return null;
+}
+
 export function thumbnailUrl(id: string, quality: ThumbQuality = "hq"): string {
   const file =
     quality === "max" ? "maxresdefault" : quality === "mq" ? "mqdefault" : "hqdefault";

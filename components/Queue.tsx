@@ -10,17 +10,17 @@ interface QueueProps {
   index: number;
   onPlayAt: (i: number) => void;
   onRemove: (i: number) => void;
-  onAdd: (url: string) => boolean;
+  onAdd: (url: string) => Promise<boolean>;
 }
 
 export default function Queue({ list, index, onPlayAt, onRemove, onAdd }: QueueProps) {
   const [value, setValue] = useState("");
   const [error, setError] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [titles, setTitles] = useState<Record<string, string>>({});
   const fetchedRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    let cancelled = false;
     const missing = list.filter((id) => !fetchedRef.current.has(id));
     if (missing.length === 0) return;
     missing.forEach((id) => fetchedRef.current.add(id));
@@ -37,18 +37,16 @@ export default function Queue({ list, index, onPlayAt, onRemove, onAdd }: QueueP
         }
       }),
     ).then((pairs) => {
-      if (cancelled) return;
       setTitles((prev) => ({ ...prev, ...Object.fromEntries(pairs.filter(([, t]) => t)) }));
     });
-
-    return () => {
-      cancelled = true;
-    };
   }, [list]);
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (onAdd(value)) {
+    setAdding(true);
+    const ok = await onAdd(value);
+    setAdding(false);
+    if (ok) {
       setValue("");
       setError(false);
     } else {
@@ -70,18 +68,20 @@ export default function Queue({ list, index, onPlayAt, onRemove, onAdd }: QueueP
               setValue(e.target.value);
               if (error) setError(false);
             }}
-            placeholder="Add a YouTube link…"
-            aria-label="Add a video to the queue"
+            placeholder="Add a YouTube link or playlist…"
+            aria-label="Add a video or playlist to the queue"
             aria-invalid={error || undefined}
+            disabled={adding}
             spellCheck={false}
-            className={`min-w-0 flex-1 rounded-md border bg-background px-2.5 py-1.5 text-sm outline-none transition placeholder:text-muted focus:ring-2 focus:ring-accent/30 ${
+            className={`min-w-0 flex-1 rounded-md border bg-background px-2.5 py-1.5 text-sm outline-none transition placeholder:text-muted focus:ring-2 focus:ring-accent/30 disabled:opacity-50 ${
               error ? "border-accent" : "border-border focus:border-accent"
             }`}
           />
           <button
             type="submit"
-            aria-label="Add to queue"
-            className="grid size-9 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground transition hover:brightness-110"
+            aria-label={adding ? "Loading playlist…" : "Add to queue"}
+            disabled={adding}
+            className="grid size-9 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground transition hover:brightness-110 disabled:opacity-60"
           >
             <IconPlus className="size-5" />
           </button>

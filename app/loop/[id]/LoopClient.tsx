@@ -11,15 +11,16 @@ import {
   type LoopMode,
   type LoopState,
 } from "@/lib/loopState";
-import { parseVideoId } from "@/lib/youtube";
+import { parsePlaylistId, parseVideoId } from "@/lib/youtube";
 import { addRecent } from "@/lib/recents";
 
 interface LoopClientProps {
   initialState: LoopState;
   initialTitle: string | null;
+  initialPlaylistId?: string | null;
 }
 
-export default function LoopClient({ initialState, initialTitle }: LoopClientProps) {
+export default function LoopClient({ initialState, initialTitle, initialPlaylistId }: LoopClientProps) {
   const [loopState, setLoopState] = useState<LoopState>(initialState);
   const [count, setCount] = useState(1);
   const [currentTime, setCurrentTime] = useState(0);
@@ -30,6 +31,19 @@ export default function LoopClient({ initialState, initialTitle }: LoopClientPro
 
   const playerRef = useRef<YT.Player | null>(null);
   const stateRef = useRef(loopState);
+
+  useEffect(() => {
+    if (!initialPlaylistId) return;
+    import("@/lib/youtubeApi").then(({ fetchPlaylistIds }) =>
+      fetchPlaylistIds(initialPlaylistId).then((ids) => {
+        if (ids.length <= 1) return;
+        setLoopState((s) => {
+          const newIds = ids.filter((id) => !s.list.includes(id));
+          return newIds.length > 0 ? { ...s, list: [...s.list, ...newIds] } : s;
+        });
+      }),
+    );
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const currentId = currentVideoId(loopState);
   const bumpCount = useCallback(() => setCount((c) => c + 1), []);
@@ -185,8 +199,23 @@ export default function LoopClient({ initialState, initialTitle }: LoopClientPro
     [],
   );
 
-  const addToQueue = useCallback((url: string): boolean => {
+  const addToQueue = useCallback(async (url: string): Promise<boolean> => {
     const id = parseVideoId(url);
+    const playlistId = parsePlaylistId(url);
+    if (!id && !playlistId) return false;
+
+    if (playlistId) {
+      const { fetchPlaylistIds } = await import("@/lib/youtubeApi");
+      const ids = await fetchPlaylistIds(playlistId);
+      if (ids.length > 0) {
+        setLoopState((s) => {
+          const newIds = ids.filter((vid) => !s.list.includes(vid));
+          return newIds.length > 0 ? { ...s, list: [...s.list, ...newIds] } : s;
+        });
+        return true;
+      }
+    }
+
     if (!id) return false;
     setLoopState((s) => (s.list.includes(id) ? s : { ...s, list: [...s.list, id] }));
     return true;
