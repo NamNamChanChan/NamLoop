@@ -12,6 +12,7 @@ import {
   type LoopState,
 } from "@/lib/loopState";
 import { parseVideoId } from "@/lib/youtube";
+import { addRecent } from "@/lib/recents";
 
 interface LoopClientProps {
   initialState: LoopState;
@@ -130,6 +131,18 @@ export default function LoopClient({ initialState, initialTitle }: LoopClientPro
     const base = currentTitle || initialTitle || "NamLoop";
     document.title = `${count > 1 ? `[${count}] ` : ""}${base} — NamLoop`;
   }, [count, currentTitle, initialTitle]);
+
+  // Cache each looped video in this browser's "recently looped" list (shown on
+  // the landing page). Record once per id, preferring a real title.
+  const recordedRef = useRef<Map<string, string>>(new Map());
+  useEffect(() => {
+    if (!currentId) return;
+    const title = (currentTitle || initialTitle || "").trim();
+    if (!title) return;
+    if (recordedRef.current.get(currentId) === title) return;
+    recordedRef.current.set(currentId, title);
+    addRecent({ id: currentId, title });
+  }, [currentId, currentTitle, initialTitle]);
 
   // --- control handlers ---
   const setA = useCallback(() => {

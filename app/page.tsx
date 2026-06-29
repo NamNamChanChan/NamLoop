@@ -1,4 +1,4 @@
-import FeaturedGrid from "@/components/FeaturedGrid";
+import RecentLoops from "@/components/RecentLoops";
 import UrlInput from "@/components/UrlInput";
 
 export default function Home() {
@@ -21,7 +21,7 @@ export default function Home() {
       </section>
 
       <section className="pb-12">
-        <FeaturedGrid />
+        <RecentLoops />
       </section>
 
       <section className="border-t border-border py-10">
