@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import ABLoopBar from "@/components/ABLoopBar";
+import JumpToTime from "@/components/JumpToTime";
 import PlayerControls from "@/components/PlayerControls";
 import Queue from "@/components/Queue";
 import YouTubePlayer from "@/components/YouTubePlayer";
@@ -289,6 +290,8 @@ export default function LoopClient({ initialState, initialTitle, initialPlaylist
             onRate={setRate}
             onLoopMode={setLoopMode}
           />
+
+          <JumpToTime onJump={seek} duration={duration} />
         </div>
 
         <Queue
