@@ -1,6 +1,6 @@
 import Link from "next/link";
+import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
-import { IconRepeat } from "./icons";
 
 export default function SiteHeader() {
   return (
@@ -8,14 +8,10 @@ export default function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
         <Link
           href="/"
-          className="flex items-center gap-2 font-semibold tracking-tight transition hover:opacity-80"
+          aria-label="NamLoop home"
+          className="transition hover:opacity-80"
         >
-          <span className="grid size-7 place-items-center rounded-md bg-accent text-accent-foreground">
-            <IconRepeat className="size-4" />
-          </span>
-          <span className="text-lg">
-            Nam<span className="text-accent">Loop</span>
-          </span>
+          <Logo className="h-8 w-auto" />
         </Link>
         <ThemeToggle />
       </div>
