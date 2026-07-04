@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "namloop",
+  "name": "loop",
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -13,7 +13,7 @@
       // OpenNext needs the Worker to be able to call itself; the service name
       // MUST match "name" above, or deploys fail with a WORKER_SELF_REFERENCE error.
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "namloop"
+      "service": "loop"
     }
   ]
 }
