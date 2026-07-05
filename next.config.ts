@@ -14,6 +14,6 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-
+// Test
 // Enables Cloudflare bindings during `next dev`; a no-op for build/production.
 initOpenNextCloudflareForDev();
