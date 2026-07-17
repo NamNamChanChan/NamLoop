@@ -185,6 +185,29 @@ export default function LoopClient({ initialState, initialTitle, initialPlaylist
   const setRate = useCallback((rate: number) => setLoopState((s) => ({ ...s, rate })), []);
   const setLoopMode = useCallback((loop: LoopMode) => setLoopState((s) => ({ ...s, loop })), []);
 
+  // Add a video (or playlist) to the queue, select the requested video, and
+  // start it immediately while the form submission still counts as a user
+  // gesture. The player component supplies a muted fallback when a browser
+  // still blocks the unmuted attempt.
+  const selectAndPlay = useCallback((id: string, additions: string[] = [id]) => {
+    setLoopState((s) => {
+      const list = [...s.list];
+      for (const videoId of additions) {
+        if (!list.includes(videoId)) list.push(videoId);
+      }
+      if (!list.includes(id)) list.push(id);
+      return { ...s, list, index: list.indexOf(id), a: null, b: null };
+    });
+
+    setCurrentTime(0);
+    setDuration(0);
+    const player = playerRef.current;
+    if (player) {
+      player.loadVideoById(id);
+      player.playVideo();
+    }
+  }, []);
+
   const seek = useCallback((seconds: number) => {
     playerRef.current?.seekTo(seconds, true);
     setCurrentTime(seconds);
@@ -209,18 +232,17 @@ export default function LoopClient({ initialState, initialTitle, initialPlaylist
       const { fetchPlaylistIds } = await import("@/lib/youtubeApi");
       const ids = await fetchPlaylistIds(playlistId);
       if (ids.length > 0) {
-        setLoopState((s) => {
-          const newIds = ids.filter((vid) => !s.list.includes(vid));
-          return newIds.length > 0 ? { ...s, list: [...s.list, ...newIds] } : s;
-        });
+        // For a watch URL that also contains a playlist, keep the linked
+        // video selected; for a playlist-only URL, select its first video.
+        selectAndPlay(id ?? ids[0], ids);
         return true;
       }
     }
 
     if (!id) return false;
-    setLoopState((s) => (s.list.includes(id) ? s : { ...s, list: [...s.list, id] }));
+    selectAndPlay(id);
     return true;
-  }, []);
+  }, [selectAndPlay]);
   const removeAt = useCallback((i: number) => {
     setLoopState((s) => {
       if (s.list.length <= 1) return s;

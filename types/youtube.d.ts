@@ -54,6 +54,7 @@ declare global {
       onReady?: (event: PlayerEvent) => void;
       onStateChange?: (event: OnStateChangeEvent) => void;
       onError?: (event: OnErrorEvent) => void;
+      onAutoplayBlocked?: (event: PlayerEvent) => void;
       onPlaybackRateChange?: (event: { target: Player; data: number }) => void;
     }
 

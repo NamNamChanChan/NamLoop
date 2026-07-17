@@ -66,8 +66,22 @@ export default function YouTubePlayer({
           origin: window.location.origin,
         },
         events: {
-          onReady: (e) => onReadyRef.current?.(e.target),
+          onReady: (e) => {
+            onReadyRef.current?.(e.target);
+            // `autoplay=1` is only a request. Calling playVideo here also
+            // covers players that finish initialization in the CUED state.
+            if (autoplay) e.target.playVideo();
+          },
           onStateChange: (e) => onStateChangeRef.current?.(e.data, e.target),
+          // Browsers commonly reject unmuted autoplay. YouTube exposes this
+          // event specifically for that case, so retry muted instead of
+          // leaving an apparently unloaded poster frame on screen. Native
+          // player controls still let the viewer turn sound back on.
+          onAutoplayBlocked: (e) => {
+            if (!autoplay || e.target.isMuted()) return;
+            e.target.mute();
+            e.target.playVideo();
+          },
         },
       });
       playerRef.current = player;
